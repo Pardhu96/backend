@@ -14,8 +14,8 @@ REPO_ROOT = BACKEND_DIR.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from backend.services.ml_service import ml_service
-from backend.routes import predict, features, models_info
+from services.ml_service import ml_service
+from routes import predict, features, models_info
 
 app = FastAPI(
     title="Speech Emotion & Wellbeing Signal Recognition API",
