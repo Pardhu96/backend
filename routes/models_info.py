@@ -6,7 +6,7 @@ import os
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 
-from backend.services.ml_service import ml_service
+from services.ml_service import ml_service
 
 router = APIRouter()
 
