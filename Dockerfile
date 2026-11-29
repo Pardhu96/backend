@@ -1,22 +1,29 @@
+
+# Use Python 3.10
 FROM python:3.10-slim
 
+# Set working directory
 WORKDIR /app
 
-# Install libsndfile1 for soundfile/librosa audio decoding
+# Install system dependencies for audio processing
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libsndfile1 \
     && rm -rf /var/lib/apt/lists/*
 
-COPY backend/requirements.txt /app/backend/requirements.txt
+# Copy and install Python requirements
+COPY requirements.txt ./requirements.txt
+
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r /app/backend/requirements.txt
+    pip install --no-cache-dir -r requirements.txt
 
-# Copy backend and ML source + trained models
-COPY backend /app/backend
-COPY speech_emotion_recognition/src /app/speech_emotion_recognition/src
-COPY speech_emotion_recognition/models /app/speech_emotion_recognition/models
-COPY speech_emotion_recognition/data/samples /app/speech_emotion_recognition/data/samples
+# Copy complete backend repository
+COPY . .
 
+# Set Python module path
+ENV PYTHONPATH=/app
+
+# Expose application port
 EXPOSE 8000
 
-CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Start FastAPI server
+CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}"]

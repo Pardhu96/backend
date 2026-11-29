@@ -11,18 +11,13 @@ import numpy as np
 from pathlib import Path
 from typing import Dict, Any, Optional, List
 
-# Resolve paths relative to repository root
-BACKEND_DIR = Path(__file__).resolve().parent.parent
-REPO_ROOT = BACKEND_DIR.parent
-SER_DIR = REPO_ROOT / "speech_emotion_recognition"
+# Resolve all paths from the backend repository root.
+# Expected layout: backend/src, backend/models, backend/services.
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
 
-if str(SER_DIR) not in sys.path:
-    sys.path.insert(0, str(SER_DIR))
-
-from speech_emotion_recognition.src.audio_processing import (
-    load_audio,
-    preprocess_audio
-)
+from src.audio_processing import load_audio, preprocess_audio
 from src.feature_extraction import (
     extract_all_tabular_features,
     extract_mel_spectrogram
@@ -31,16 +26,15 @@ from src.models_tabular import load_pipeline, predict_single_sample
 from src.models_cnn import load_cnn, predict_single_spectrogram
 from src.evaluator import load_metrics
 from src.speaker_eval import load_speaker_eval_results
-from backend.services.wellbeing import compute_wellbeing_signals
-
+from services.wellbeing import compute_wellbeing_signals
 
 class MLService:
     """Singleton container for trained ML models and evaluation artifacts."""
 
     def __init__(self):
-        self.models_dir = SER_DIR / "models"
-        self.samples_dir = SER_DIR / "data" / "samples"
-        self.manifest_path = SER_DIR / "data" / "dataset_manifest.csv"
+        self.models_dir = BACKEND_DIR / "models"
+        self.samples_dir = BACKEND_DIR / "data" / "samples"
+        self.manifest_path = BACKEND_DIR / "data" / "dataset_manifest.csv"
 
         self.svm_model = None
         self.rf_model = None
