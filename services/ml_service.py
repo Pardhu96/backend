@@ -19,7 +19,10 @@ SER_DIR = REPO_ROOT / "speech_emotion_recognition"
 if str(SER_DIR) not in sys.path:
     sys.path.insert(0, str(SER_DIR))
 
-from src.audio_processing import load_audio, preprocess_audio
+from speech_emotion_recognition.src.audio_processing import (
+    load_audio,
+    preprocess_audio
+)
 from src.feature_extraction import (
     extract_all_tabular_features,
     extract_mel_spectrogram
